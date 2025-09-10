@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92286684a57e4e48a1fc79780b484f74, type: 3}
+  m_Name: Double
+  m_EditorClassIdentifier: 
+  maxSpeed: 20
+  horizontalAcceleration: 50
+  groundFriction: 80
+  airFriction: 10
+  fallAcceleration: 40
+  groundingAttackForce: -10
+  maxFallSpeed: 30
+  jumpEndEarlyGravityModifier: 1.5
+  groundContactJumpingForce: 25
+  jumpBufferTime: 0.1
+  coyoteTime: 0.1
+  jumpCount: 2
+  doubleJumpForce: 20
+  dashingPower: 20
+  dashTime: 0.5
+  dashCooldown: 1
+  shadowInterval: 0.05
+  wallClimbSpeed: 3
+  maxClimbTime: 2
+  wallJumpForce: 10
+  wallReboundTime: 0.2
+  wallSlideSpeed: 2
+  wallDetectionDistance: 0.5
+  wallSlideSpeedMax: 3
+  wallStickTime: 0.25
+  rayGround: 0.7
+  player:
+    serializedVersion: 2
+    m_Bits: 256
+  ground:
+    serializedVersion: 2
+    m_Bits: 64
+  wall:
+    serializedVersion: 2
+    m_Bits: 8
+  invincibleDuration: 1
+  knockStiffTime: 0.8
+  ySpeedOfImpact: 20
+  xSpeedOfImpact: 0

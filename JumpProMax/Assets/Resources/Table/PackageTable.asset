@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b399a3d246cec124abb194309b5fa8cb, type: 3}
+  m_Name: PackageTable
+  m_EditorClassIdentifier: 
+  DataList:
+  - id: 0
+    type: 0
+    star: 0
+    name: 
+    description: 
+    skillDescription: 
+    imagePath: 
+    Num: 0
+  - id: 1
+    type: 1
+    star: 1
+    name: "\u51B0\u5251"
+    description: "\u597D\u51B7"
+    skillDescription: "\u51B7\u6B7B\u4E86"
+    imagePath: Assets/Resources/UI/BagSystem/Weapon/ (1).png
+    Num: 1
+  - id: 2
+    type: 1
+    star: 2
+    name: "\u5315\u9996"
+    description: "\u5267\u6BD2"
+    skillDescription: "\u6BD2\u6B7B\u5566"
+    imagePath: Assets/Resources/UI/BagSystem/Weapon/ (2).png
+    Num: 1
+  - id: 3
+    type: 1
+    star: 3
+    name: "\u5DE8\u5251"
+    description: "\u7D2B\u8272\u7684"
+    skillDescription: "\u5F88\u6709\u97F5\u5473"
+    imagePath: Assets/Resources/UI/BagSystem/Weapon/ (3).png
+    Num: 1
+  - id: 4
+    type: 1
+    star: 3
+    name: "\u957F\u77DB"
+    description: "\u7C89\u8272"
+    skillDescription: "\u6233\u4EBA\u5F88\u75DB"
+    imagePath: Assets/Resources/UI/BagSystem/Weapon/ (4).png
+    Num: 1
+  - id: 5
+    type: 1
+    star: 3
+    name: "\u706B\u5251"
+    description: "\u597D\u70ED"
+    skillDescription: "\u70EB\u6B7B\u4E86"
+    imagePath: Assets/Resources/UI/BagSystem/Weapon/ (5).png
+    Num: 1
+  - id: 6
+    type: 1
+    star: 3
+    name: "\u5F2F\u5200"
+    description: "\u7070\u8272"
+    skillDescription: "\u4E00\u628A\u5200"
+    imagePath: Assets/Resources/UI/BagSystem/Weapon/ (6).png
+    Num: 1
+  - id: 7
+    type: 1
+    star: 4
+    name: "\u5927\u5F2F\u5200"
+    description: "\u4E00\u628A\u5927\u7684\u5F2F\u5200"
+    skillDescription: "\u5200"
+    imagePath: Assets/Resources/UI/BagSystem/Weapon/ (7).png
+    Num: 1
+  - id: 8
+    type: 1
+    star: 4
+    name: "\u8D85\u7EA7\u5927\u5F2F\u5200"
+    description: "\u5927\u7684\u5F2F\u5200"
+    skillDescription: "\u5200"
+    imagePath: Assets/Resources/UI/BagSystem/Weapon/ (8).png
+    Num: 1
