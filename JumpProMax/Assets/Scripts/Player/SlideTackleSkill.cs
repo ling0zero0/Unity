@@ -65,7 +65,7 @@ namespace Player
 
         public void Unlock()
         {
-            
+            IsUnlocked = true;
         }
 
         public void Lock()

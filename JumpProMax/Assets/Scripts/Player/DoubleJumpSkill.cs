@@ -28,12 +28,14 @@ namespace Player
         
         public void Unlock()
         {
+            IsUnlocked = true;
             player.SetMaxJumps(player.playerConfig.jumpCount); 
             player.ResetJumps(); 
         }
 
         public void Lock()
         {
+            IsUnlocked = false;
             player.SetMaxJumps(1);
             player.ResetJumps();
         }

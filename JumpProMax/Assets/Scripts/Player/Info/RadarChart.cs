@@ -27,6 +27,7 @@ public class RadarChart : Graphic
     protected override void OnPopulateMesh(VertexHelper vh)
     {
         vh.Clear();
+        if (data == null || !data.IsValid() || data.axisCount < 3) return;
 
         // 初始化缓存变量
 
@@ -210,15 +211,15 @@ public class RadarChart : Graphic
     }
 
     // 修改后，用数据类统一传参
-    public void UpdateChart(RadarChartData data)
+    public void UpdateChart(RadarChartData newData)
     {
-        if (!data.IsValid())
+        if (newData == null || !newData.IsValid())
         {
             Debug.LogError("数据不合法！");
             return;
         }
 
-        // 触发重绘
+        data = newData;
         SetVerticesDirty();
     }
 }

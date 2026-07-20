@@ -15,7 +15,7 @@ public class Bullet : MonoBehaviour
     {
         if(rb==null)
             rb= GetComponent<Rigidbody2D>();
-        rb.velocity = direction * speed;
+        rb.linearVelocity = direction * speed;
         lifeTimeCounter = lifetime;
         gameObject.SetActive(true);
     }

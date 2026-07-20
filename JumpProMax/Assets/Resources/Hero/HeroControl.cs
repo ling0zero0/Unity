@@ -171,7 +171,7 @@ public class HeroControl : MonoBehaviour
         if (CurrentState == newState) return;
         CurrentState = newState;
     }
-    public void SetVelocity(Vector2 newVelocity) => rb.velocity = newVelocity;
+    public void SetVelocity(Vector2 newVelocity) => rb.linearVelocity = newVelocity;
 
     public bool GetSpriterFlip
     {

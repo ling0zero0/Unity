@@ -12,8 +12,8 @@ using UnityEngine;
 public class RadarChartData 
 //public class RadarChartData : ScriptableObject
 {
-    public float[] values= { 6, 7, 8 };
-    public int axisCount=3;
+    public float[] values= { 6, 7, 8, 6, 7, 8 };
+    public int axisCount=6;
     public float maxValue=100;
 
     public RadarChartData(float[] vals, float max)

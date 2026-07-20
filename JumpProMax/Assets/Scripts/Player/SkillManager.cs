@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 
 namespace Player
@@ -10,55 +9,88 @@ namespace Player
         [SerializeReference] private List<ScriptableObject> inspectorSkills = new List<ScriptableObject>();
         [SerializeField] private List<GameObject> monoSkillObjects = new List<GameObject>();
         
-        private List<IPlayerSkill> skills = new List<IPlayerSkill>();
+        private readonly List<IPlayerSkill> skills = new List<IPlayerSkill>();
+        private readonly List<ScriptableObject> runtimeSkillAssets = new List<ScriptableObject>();
         private PlayerMovement playerMovement;
+        public bool IsInitialized { get; private set; }
 
-       public void InitializeWithPlayer(PlayerMovement player)
-       {
-           if (player == null)
-           {
-               Debug.LogError("SkillManager: PlayerMovement is null!");
-               return;
-           }
-            
-           playerMovement = player;
-           //InitializeSkills();
-           RegisterAllSkills();
+        public void InitializeWithPlayer(PlayerMovement player)
+        {
+            if (player == null)
+            {
+                Debug.LogError("SkillManager: PlayerMovement is null!", this);
+                return;
+            }
 
-       }
-       private void RegisterAllSkills()
-       {
-           // 处理 ScriptableObject 类型的技能
-           foreach (var skillAsset in inspectorSkills)
-           {
-               // 明确转换并检查是否实现接口
-               if (skillAsset is IPlayerSkill skill)
-               {
-                   RegisterSkill(skill);
-               }
-               else
-               {
-                   Debug.LogError($"技能资产 {skillAsset.name} 未实现 IPlayerSkill 接口，无法注册");
-               }
-           }
-           // 注册MonoBehaviour技能
-           foreach (var obj in monoSkillObjects)
-           {
-               if (obj != null)
-               {
-                   // 获取对象上的所有IPlayerSkill组件
-                   var monoSkills = obj.GetComponents<IPlayerSkill>();
-                   foreach (var skill in monoSkills)
-                   {
-                       RegisterSkill(skill);
-                   }
-               }
-           }
-       }
-       
+            if (IsInitialized && playerMovement == player) return;
+
+            playerMovement = player;
+            skills.Clear();
+            DestroyRuntimeSkillAssets();
+            RegisterAllSkills();
+            IsInitialized = true;
+        }
+
+        private void RegisterAllSkills()
+        {
+            foreach (var skillAsset in inspectorSkills)
+            {
+                if (skillAsset == null)
+                {
+                    Debug.LogError("SkillManager contains a missing skill asset.", this);
+                    continue;
+                }
+
+                var runtimeAsset = Instantiate(skillAsset);
+                runtimeSkillAssets.Add(runtimeAsset);
+                if (runtimeAsset is IPlayerSkill skill)
+                {
+                    RegisterSkill(skill);
+                }
+                else
+                {
+                    Debug.LogError($"技能资产 {skillAsset.name} 未实现 IPlayerSkill 接口，无法注册");
+                    Destroy(runtimeAsset);
+                }
+            }
+
+            foreach (var obj in monoSkillObjects)
+            {
+                if (obj == null)
+                {
+                    Debug.LogWarning("SkillManager contains a missing skill GameObject.", this);
+                    continue;
+                }
+
+                foreach (var skill in obj.GetComponents<IPlayerSkill>())
+                {
+                    RegisterSkill(skill);
+                }
+            }
+        }
+
+        private void OnDestroy()
+        {
+            DestroyRuntimeSkillAssets();
+        }
+
+        private void DestroyRuntimeSkillAssets()
+        {
+            foreach (var runtimeAsset in runtimeSkillAssets)
+            {
+                if (runtimeAsset != null) Destroy(runtimeAsset);
+            }
+            runtimeSkillAssets.Clear();
+        }
 
         public void RegisterSkill(IPlayerSkill skill)
         {
+            if (skill == null)
+            {
+                Debug.LogError("Cannot register a null skill.", this);
+                return;
+            }
+
             skill.Initialize(playerMovement);
             skills.Add(skill);
         }
@@ -105,17 +137,30 @@ namespace Player
             }
         }
         
-        public void UnlockSkill(string skillName)
+        public bool UnlockSkill(string skillName)
         {
             var skill = skills.Find(s => s.Name == skillName);
+            if (skill == null)
+            {
+                Debug.LogWarning($"技能 {skillName} 未找到", this);
+                return false;
+            }
+
             skill.Unlock();
+            return true;
         }
 
-        public void LockSkill(string skillName)
+        public bool LockSkill(string skillName)
         {
             var skill = skills.Find(s => s.Name == skillName);
-            skill.Lock();
+            if (skill == null)
+            {
+                Debug.LogWarning($"技能 {skillName} 未找到", this);
+                return false;
+            }
 
+            skill.Lock();
+            return true;
         }
         //技能激活状态
         public bool IsSkillActive(string skillName)
@@ -132,8 +177,8 @@ namespace Player
             var skill = skills.Find(s => s.Name == skillName);
             if (skill == null)
             {
-                Debug.Log("技能 {skillName} 未找到");
-                return false; // 或者根据需求返回其他默认值
+                Debug.LogWarning($"技能 {skillName} 未找到", this);
+                return false;
             }
             return skill.IsUnlocked;
         }

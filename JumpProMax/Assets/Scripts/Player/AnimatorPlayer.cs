@@ -15,7 +15,6 @@ namespace Player
        
         private IPlayerController player;
         
-        [SerializeField, Range(1f, 3f)] private float maxIdleSpeed = 2;
         [SerializeField, Range(-10f, 30f)] private float maxTilt = -2;//最大倾斜角度
         [SerializeField, Range(1f, 200f)] private float tiltSpeed = 2;//倾斜速度
         
@@ -37,17 +36,14 @@ namespace Player
 
         private void OnEnable()//启动时调用
         {
-
-            player.GroundedChanged += OnGroundedChanged;
-
-            moveParticles.Play();
+            if (player != null) player.GroundedChanged += OnGroundedChanged;
+            if (moveParticles != null) moveParticles.Play();
         }
         
         private void OnDisable()//结束时调用
         {
-            player.GroundedChanged -= OnGroundedChanged;
-
-            moveParticles.Stop();
+            if (player != null) player.GroundedChanged -= OnGroundedChanged;
+            if (moveParticles != null) moveParticles.Stop();
         }
 
         private void Update()
@@ -65,20 +61,20 @@ namespace Player
 
 
             if (!hit || hit.collider.isTrigger || !hit.transform.TryGetComponent(out SpriteRenderer r)) return;
-            Debug.Log(r.color);
             var color = r.color;
             currentGradient = new ParticleSystem.MinMaxGradient(color * 0.9f, color * 1.2f);
             SetColor(moveParticles);
         }
         private void SetColor(ParticleSystem ps)
         {
+            if (ps == null) return;
             var main = ps.main;
             main.startColor = currentGradient;
         }
         
         private void HandleSpriteFlip()
         {
-            if(player.FrameInput.x!=0) sprite.flipX= player.FrameInput.x<0;
+            if (sprite != null && player.FrameInput.x != 0) sprite.flipX = player.FrameInput.x < 0;
             //if (player.FrameInput.x != 0) sprite.flipX = player.Velocity.x < 0;
                 
         }
@@ -88,6 +84,8 @@ namespace Player
  
             var inputStrength = Mathf.Abs(player.FrameInput.x);
             //anim.SetFloat(IdleSpeedKey, Mathf.Lerp(1, maxIdleSpeed, inputStrength));
+
+            if (anim == null || moveParticles == null) return;
 
             if (grounded)
             {
@@ -118,7 +116,7 @@ namespace Player
         private void OnGroundedChanged(bool groundedtemp, float impact)
         {
             grounded = groundedtemp;
-            anim.SetBool(GroundedKey, grounded);
+            if (anim != null) anim.SetBool(GroundedKey, grounded);
             
             if (grounded)
             {
@@ -126,15 +124,15 @@ namespace Player
                 SetColor(landParticles);
   
                 //source.PlayOneShot(footsteps[Random.Range(0, footsteps.Length)]);
-                moveParticles.Play();
+                if (moveParticles != null) moveParticles.Play();
 
                // landParticles.transform.localScale = Vector3.one * Mathf.InverseLerp(0, 40, impact);
-                landParticles.Play();
+                if (landParticles != null) landParticles.Play();
             }
             else
             {
                 
-                moveParticles.Stop();
+                if (moveParticles != null) moveParticles.Stop();
             }
         }
  

@@ -84,7 +84,7 @@ namespace Player
             
             if (bullet.TryGetComponent<Rigidbody2D>(out var rb))
             {
-                rb.velocity = Vector2.zero;
+                rb.linearVelocity = Vector2.zero;
                 rb.angularVelocity = 0f;
             }
             

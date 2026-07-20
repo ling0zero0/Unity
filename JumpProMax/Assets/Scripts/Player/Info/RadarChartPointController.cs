@@ -12,9 +12,21 @@ public class RadarChartPointController : MonoBehaviour
 
     void Start()
     {
-        // 为按钮添加点击事件
+        if (radarChart == null || addPointButton == null || subtractPointButton == null)
+        {
+            Debug.LogError("RadarChartPointController is missing required references.", this);
+            enabled = false;
+            return;
+        }
+
         addPointButton.onClick.AddListener(AddPoint);
         subtractPointButton.onClick.AddListener(SubtractPoint);
+    }
+
+    private void OnDestroy()
+    {
+        if (addPointButton != null) addPointButton.onClick.RemoveListener(AddPoint);
+        if (subtractPointButton != null) subtractPointButton.onClick.RemoveListener(SubtractPoint);
     }
 
     // 加点方法

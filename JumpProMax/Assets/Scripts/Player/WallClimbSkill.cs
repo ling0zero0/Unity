@@ -1,5 +1,4 @@
 ﻿using UnityEngine;
-using UnityEngine.PlayerLoop;
 
 namespace Player
 {
@@ -13,8 +12,6 @@ namespace Player
         private PlayerMovement player;
         private PlayerConfig config;
         
-        private RaycastHit2D wallHit; // 检测到的墙面信息
-        private Vector2 wallNormal;   // 墙面法线方向
         //初始重力
         private float initialGravity;
         
@@ -112,7 +109,8 @@ namespace Player
         {
             OnActivate();
             player.SetVelocityY(0);
-            // 调整玩家位置使其贴墙         
+            RaycastHit2D wallHit = player.WallHit;
+            Vector2 wallNormal = wallHit.normal;
             float offset = config.wallDetectionDistance - wallHit.distance;
             player.transform.position += new Vector3(wallNormal.x * offset, 0, 0);
         }

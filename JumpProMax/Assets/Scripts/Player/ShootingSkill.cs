@@ -74,6 +74,8 @@ namespace Player
 
         private void UpdateRotation()
         {
+            if (camera == null) return;
+
             // 获取鼠标位置
             mousePosition = camera.ScreenToWorldPoint(Input.mousePosition);
             mousePosition.z = 0;  // 确保在2D平面上
@@ -100,6 +102,12 @@ namespace Player
 
         private void Shoot()
         {
+            if (muzzleTransform == null || BulletPool.Instance == null)
+            {
+                Debug.LogWarning("ShootingSkill is missing its muzzle or BulletPool.", this);
+                return;
+            }
+
             GameObject bulletObj = BulletPool.Instance.GetPool();
             if (!bulletObj) return;
             
@@ -107,12 +115,6 @@ namespace Player
             bulletObj.transform.position = muzzleTransform.position;
             bulletObj.transform.rotation = muzzleTransform.rotation;
 
-            if (bulletPrefab == null || muzzleTransform == null)
-            {
-                //Debug.Log("ShootingSkill: Missing bullet prefab or muzzle reference");
-                return;
-            }
-            
             // 初始化子弹
             if (bulletObj.TryGetComponent<Bullet>(out var bullet))
             {
@@ -129,13 +131,13 @@ namespace Player
         {
             IsUnlocked = true;
             gameObject.SetActive(true);
-            sprite.enabled = true;
+            if (sprite != null) sprite.enabled = true;
         }
 
         public void Lock()
         {
             IsUnlocked = false;
-            sprite.enabled = false;
+            if (sprite != null) sprite.enabled = false;
             gameObject.SetActive(false);
         }
 

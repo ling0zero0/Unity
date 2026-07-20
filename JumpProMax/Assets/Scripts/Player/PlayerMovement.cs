@@ -7,6 +7,7 @@ using UnityEngine.UI;
 
 namespace Player
 {
+    [RequireComponent(typeof(Rigidbody2D), typeof(CapsuleCollider2D), typeof(SpriteRenderer))]
     public class PlayerMovement : MonoBehaviour, IPlayerController
     {
         public PlayerConfig playerConfig;
@@ -25,6 +26,11 @@ namespace Player
         public Vector2 frameVelocity;//帧内速度
         
         private RaycastHit2D wallHit; // 检测到的墙面信息
+        public RaycastHit2D WallHit => wallHit;
+
+        public float RuntimeGroundFriction { get; private set; }
+        public float RuntimeAirFriction { get; private set; }
+        public float RuntimeFallAcceleration { get; private set; }
 
         [Header("UI的组件")]
         public Image cdImage;
@@ -73,10 +79,33 @@ namespace Player
             sprite = GetComponent<SpriteRenderer>();
             anim = GetComponent<Animator>();
 
+            if (playerConfig != null)
+            {
+                RuntimeGroundFriction = playerConfig.groundFriction;
+                RuntimeAirFriction = playerConfig.airFriction;
+                RuntimeFallAcceleration = playerConfig.fallAcceleration;
+            }
+
+            if (skillManager == null) skillManager = GetComponentInChildren<SkillManager>(true);
+
         }
         
         void Start()
         {
+            if (playerConfig == null)
+            {
+                Debug.LogError("PlayerMovement requires a PlayerConfig.", this);
+                enabled = false;
+                return;
+            }
+
+            if (skillManager == null)
+            {
+                Debug.LogError("PlayerMovement requires a SkillManager.", this);
+                enabled = false;
+                return;
+            }
+
             skillManager.InitializeWithPlayer(this);
             collisionRayDetection = Physics2D.queriesStartInColliders;//允许从碰撞体内部开始发射 默认值true
         }
@@ -176,14 +205,14 @@ namespace Player
                 }
 
 
-                if (rb.velocity.y > 0)
+                if (rb.linearVelocity.y > 0)
                 { 
                     CurrentState = State.Jump;
                     if (maxJumps == 2 && JumpsLeft == 0) 
                         CurrentState = State.DoubleJump;
                 }
                 
-                else if (rb.velocity.y < 0)
+                else if (rb.linearVelocity.y < 0)
                 {
                         if(skillManager.IsSkillActive("Flying"))
                             CurrentState = State.Fly;
@@ -232,7 +261,7 @@ namespace Player
                 0, 
                 Vector2.down, 
                 playerConfig.rayGround, 
-                ~playerConfig.player);
+                playerConfig.ground);
             bool ceilingHit = Physics2D.CapsuleCast(
                 cd.bounds.center, 
                 cd.size, cd.direction, 
@@ -272,18 +301,15 @@ namespace Player
 
         public bool WallCollisionCheck()
         {
-            // 定义墙面检测射线起点和方向
-           // Vector2 rayOrigin = transform.position;
-            Vector2 rayOrigin = wallCheck.transform.position; 
+            Vector2 rayOrigin = wallCheck != null ? wallCheck.position : transform.position;
             Vector2 rayDirection = new Vector2(GetSpriterFlip?-1:1, 0);
-           return wallHit = Physics2D.Raycast(
+            wallHit = Physics2D.Raycast(
                 rayOrigin, 
                 rayDirection, 
                 playerConfig.wallDetectionDistance, 
                 playerConfig.wall
             );
- 
-            
+            return wallHit;
         }
         private void OnCollisionEnter2D(Collision2D other)
         {
@@ -318,11 +344,11 @@ namespace Player
         public int maxJumps = 1;
         public int JumpsLeft;
         private bool HasBufferedJump => bufferedJumpUsable && time < timeJumpWasPressed + playerConfig.jumpBufferTime;
-        private bool CanUseCoyote => coyoteUsable && !isGround && time < frameLeftGrounded + playerConfig.jumpBufferTime;
+        private bool CanUseCoyote => coyoteUsable && !isGround && time < frameLeftGrounded + playerConfig.coyoteTime;
     
         private void HandleJump()
         {
-            if (!endedJumpEarly && !isGround && !basicInput.jumpHold && rb.velocity.y > 0) endedJumpEarly = true;
+            if (!endedJumpEarly && !isGround && !basicInput.jumpHold && rb.linearVelocity.y > 0) endedJumpEarly = true;
     
             if (!jumpToConsume && !HasBufferedJump) return;
     
@@ -373,13 +399,13 @@ namespace Player
         public void TriggerJumpEvent() => Jumped?.Invoke();
         
         #endregion
-        public void ApplyMovement() => rb.velocity = frameVelocity;
+        public void ApplyMovement() => rb.linearVelocity = frameVelocity;
         
         public void ChangePhysics(float groundFriction, float airFriction, float gravity)
         {
-            playerConfig.groundFriction = groundFriction;
-            playerConfig.airFriction = airFriction;
-            playerConfig.fallAcceleration = gravity;
+            RuntimeGroundFriction = groundFriction;
+            RuntimeAirFriction = airFriction;
+            RuntimeFallAcceleration = gravity;
         }
         
         private void Enemy()
@@ -390,8 +416,7 @@ namespace Player
                 GameObject xue=Instantiate(blood, killPoint.position, Quaternion.identity);//实例化
                 Destroy(xue, 2f);  // 自动销毁特效
                 Destroy(enemy.gameObject, 0.2f);
-                rb.velocity = new Vector2(0f,0f);
-                rb.AddForce(new Vector2(0, 450f));
+                frameVelocity = new Vector2(0f, playerConfig.groundContactJumpingForce);
             }
     
         }

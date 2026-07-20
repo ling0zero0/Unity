@@ -1,65 +1,73 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;//加载场景
+using UnityEngine.SceneManagement;
 
 public class MenuList : MonoBehaviour
 {
-    public GameObject menuList;// 菜单列表
-    public GameObject uiList;// 菜单列表  
-    private bool menuKeys=false;//  是否开启菜单按键
-    private bool uiKeys=false;//  是否开启技能按键
+    public GameObject menuList;
+    public GameObject uiList;
+    private bool menuOpen;
+    private bool uiOpen;
+    private bool bgmPausedByMenu;
     
-    [SerializeField] private AudioSource bgmSound;//  背景音乐
+    [SerializeField] private AudioSource bgmSound;
 
-    void Start()
+    private void Start()
     {
-        
+        menuOpen = menuList != null && menuList.activeSelf;
+        uiOpen = uiList != null && uiList.activeSelf;
+        ApplyPauseState();
     }
     
-    void Update()
+    private void Update()
     {
-        HandleMenuToggle(KeyCode.Escape, ref menuKeys, menuList);
-        HandleMenuToggle(KeyCode.Tab, ref uiKeys, uiList);
-        
+        HandleMenuToggle(KeyCode.Escape, ref menuOpen, menuList);
+        HandleMenuToggle(KeyCode.Tab, ref uiOpen, uiList);
     }
-    // 通用方法：处理菜单的显示/隐藏逻辑
+
     private void HandleMenuToggle(KeyCode key, ref bool isOpen, GameObject panel)
     {
-        if (Input.GetKeyDown(key))
+        if (!Input.GetKeyDown(key) || panel == null) return;
+
+        isOpen = !isOpen;
+        panel.SetActive(isOpen);
+        ApplyPauseState();
+    }
+
+    private void ApplyPauseState()
+    {
+        bool shouldPause = menuOpen || uiOpen;
+        Time.timeScale = shouldPause ? 0f : 1f;
+
+        if (bgmSound == null || !bgmSound.isActiveAndEnabled) return;
+
+        if (shouldPause && !bgmPausedByMenu && bgmSound.isPlaying)
         {
-            isOpen = !isOpen;
-            panel.SetActive(isOpen);
-            
-            // 暂停/恢复游戏和音乐
-            Time.timeScale = isOpen ? 0 : 1;
-            if (isOpen)
-            {
-                bgmSound.Pause();
-            }
-            else
-            {
-                bgmSound.Play();
-            }
+            bgmSound.Pause();
+            bgmPausedByMenu = true;
+        }
+        else if (!shouldPause && bgmPausedByMenu)
+        {
+            bgmSound.UnPause();
+            bgmPausedByMenu = false;
         }
     }
 
-    public void Return()//返回游戏
+    public void Return()
     {
-        menuList.SetActive(false);
-        menuKeys = true;
-        Time.timeScale = 1;
-        bgmSound.Play();
+        menuOpen = false;
+        if (menuList != null) menuList.SetActive(false);
+        ApplyPauseState();
     }
-    public void Restart()//重新开始
+
+    public void Restart()
     {
-        SceneManager.LoadScene(0);
-        Time.timeScale = 1;
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
-    public void Quit()//退出游戏
+
+    public void Quit()
     {
+        Time.timeScale = 1f;
         Application.Quit();
     }
-    
-    
 }

@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,16 +11,31 @@ namespace Player
 
         private void Start()
         {
-            // 初始化 Toggle 状态为技能的当前解锁状态
-            //toggle.isOn = skillManager.IsSkillUnlock(skillName);
-            
-            // 注册 Toggle 事件
+            if (toggle == null || skillManager == null || string.IsNullOrWhiteSpace(skillName))
+            {
+                Debug.LogError("Skill toggle is missing its manager, name, or Toggle reference.", this);
+                enabled = false;
+                return;
+            }
+
+            if (!skillManager.IsInitialized)
+            {
+                Debug.LogError($"SkillManager is not initialized for {skillName}.", this);
+                enabled = false;
+                return;
+            }
+
+            toggle.SetIsOnWithoutNotify(skillManager.IsSkillUnlock(skillName));
             toggle.onValueChanged.AddListener(OnToggleValueChanged);
+        }
+
+        private void OnDestroy()
+        {
+            if (toggle != null) toggle.onValueChanged.RemoveListener(OnToggleValueChanged);
         }
 
         private void OnToggleValueChanged(bool isOn)
         {
-            // 根据 Toggle 状态更新技能解锁状态
             if (isOn)
             {
                 skillManager.UnlockSkill(skillName);

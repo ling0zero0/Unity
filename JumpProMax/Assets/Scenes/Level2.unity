@@ -7075,7 +7075,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 1067319918}
         m_TargetAssemblyTypeName: MenuList, Assembly-CSharp
         m_MethodName: Quit
         m_Mode: 1
@@ -13586,7 +13586,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 1067319918}
         m_TargetAssemblyTypeName: MenuList, Assembly-CSharp
         m_MethodName: Restart
         m_Mode: 1
@@ -15128,7 +15128,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 1067319918}
         m_TargetAssemblyTypeName: MenuList, Assembly-CSharp
         m_MethodName: Return
         m_Mode: 1

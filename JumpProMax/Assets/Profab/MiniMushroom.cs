@@ -14,7 +14,7 @@ public class MiniMushroom : MonoBehaviour
         float randomSpeed = Random.Range(minSpeed, maxSpeed);
 
         // 应用初速度
-        GetComponent<Rigidbody2D>().velocity = randomDirection * randomSpeed*2;
+        GetComponent<Rigidbody2D>().linearVelocity = randomDirection * randomSpeed*2;
         // 5秒后自动销毁（防止场景中积累过多）
         Destroy(gameObject, 8f);
     }

@@ -58,7 +58,9 @@ namespace Player
             }
             else
             {
-                float deceleration = player.isGround ? config.groundFriction : config.airFriction;
+                float deceleration = player.isGround
+                    ? player.RuntimeGroundFriction
+                    : player.RuntimeAirFriction;
                 player.SetVelocityX(Mathf.MoveTowards(
                     player.Velocity.x, 
                     0f, 
@@ -78,7 +80,7 @@ namespace Player
             }
             else
             {
-                float gravity = config.fallAcceleration;
+                float gravity = player.RuntimeFallAcceleration;
                 bool isRising = player.Velocity.y > 0f;
                 
                 if (player.endedJumpEarly && isRising)
